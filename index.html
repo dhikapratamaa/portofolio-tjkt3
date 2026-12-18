@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portofolio TKJ | Hendika Pratama</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: rgba(13, 21, 38, 0.88);
+      --card-border: rgba(0, 255, 157, 0.25);
+      --accent: #00ff9d;
+      --accent-2: #38bdf8;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --matrix-color: #00ff9d;
+    }
+
+    body.theme-cyan {
+      --accent: #00e5ff;
+      --accent-2: #a855f7;
+      --card-border: rgba(0, 229, 255, 0.3);
+      --matrix-color: #00e5ff;
+    }
+
+    body.theme-purple {
+      --accent: #c084fc;
+      --accent-2: #38bdf8;
+      --card-border: rgba(192, 132, 252, 0.3);
+      --matrix-color: #a855f7;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Fira Code', monospace;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Background Matrix Rain */
+    #matrixCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.22;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 11, 20, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+    }
+
+    nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+    }
+
+    .btn-theme {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+
+    .btn-theme:hover {
+      background: var(--accent);
+      color: #070b14;
+      font-weight: 600;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    section {
+      margin-bottom: 70px;
+      scroll-margin-top: 80px;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      color: var(--accent);
+      margin-bottom: 24px;
+      border-left: 4px solid var(--accent);
+      padding-left: 12px;
+    }
+
+    /* Terminal Hero Card */
+    .terminal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    .terminal-header {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ef4444; }
+    .dot.yellow { background: #f59e0b; }
+    .dot.green { background: #22c55e; }
+
+    .terminal-body {
+      padding: 28px;
+    }
+
+    .prompt-line {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .prompt-line span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .hero-name {
+      font-size: clamp(1.8rem, 4vw, 2.7rem);
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .typing-wrapper {
+      font-size: 1.15rem;
+      color: var(--accent-2);
+      min-height: 28px;
+      margin-bottom: 18px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 9px;
+      height: 1.1em;
+      background: var(--accent);
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      max-width: 720px;
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .status-box {
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.25);
+      font-size: 0.82rem;
+    }
+
+    .badge-stat {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+
+    .badge-stat strong {
+      color: var(--accent);
+    }
+
+    /* Grid Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 22px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    .card h3 {
+      color: var(--accent-2);
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    .tags {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(0, 255, 157, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(0, 255, 157, 0.25);
+    }
+
+    /* Live Network Topology */
+    .topology-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 26px;
+    }
+
+    .nodes-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 22px 0;
+    }
+
+    .node {
+      background: rgba(7, 11, 20, 0.9);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 20px;
+      text-align: center;
+      min-width: 110px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .node:hover, .node.active {
+      background: rgba(0, 255, 157, 0.14);
+      transform: scale(1.05);
+    }
+
+    .node-icon {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .node-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .link-line {
+      flex: 1;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.15);
+      min-width: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .link-line::after {
+      content: "";
+      position: absolute;
+      width: 30px;
+      height: 100%;
+      background: var(--accent);
+      animation: packetMove 1.8s linear infinite;
+    }
+
+    @keyframes packetMove {
+      0% { left: -30px; }
+      100% { left: 100%; }
+    }
+
+    .info-bar {
+      background: #04070d;
+      border-left: 3px solid var(--accent);
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      color: var(--accent-2);
+      border-radius: 4px;
+    }
+
+    /* Interactive Tools */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .mini-terminal {
+      background: #04070d;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      height: 280px;
+    }
+
+    .term-output {
+      flex: 1;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+    }
+
+    .term-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 8px;
+    }
+
+    .term-input-row span {
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .term-input-row input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    select, .btn-action {
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: #0b1220;
+      color: #fff;
+    }
+
+    .btn-action {
+      background: transparent;
+      border-color: var(--accent);
+      color: var(--accent);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-action:hover {
+      background: var(--accent);
+      color: #070b14;
+      font-weight: 600;
+    }
+
+    .calc-result {
+      margin-top: 14px;
+      background: #04070d;
+      border-left: 3px solid var(--accent-2);
+      padding: 12px;
+      font-size: 0.85rem;
+      border-radius: 4px;
+    }
+
+    /* Ping Section */
+    .ping-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .ping-output {
+      background: #04070d;
+      border-left: 3px solid var(--accent);
+      padding: 14px;
+      min-height: 110px;
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+      color: var(--accent-2);
+      border-radius: 4px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    @media (max-width: 640px) {
+      .link-line { display: none; }
+      .nodes-row { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="matrixCanvas"></canvas>
+
+  <header>
+    <a href="#profil" class="logo">root@tkj-portfolio:~#</a>
+    <nav>
+      <a href="#profil">./profil</a>
+      <a href="#keahlian">./skills</a>
+      <a href="#praktikum">./praktikum</a>
+      <a href="#terminal">./terminal</a>
+      <a href="#ping-me">./ping-me</a>
+    </nav>
+    <button class="btn-theme" id="themeBtn">🎨 Tema</button>
+  </header>
+
+  <main class="container">
+    <!-- PROFIL -->
+    <section id="profil">
+      <div class="terminal-card">
+        <div class="terminal-header">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span style="margin-left: 8px;">bash — root@smkn9-tkj — 80x24</span>
+        </div>
+        <div class="terminal-body">
+          <div class="prompt-line"><span>guest@network:~$</span> whoami</div>
+          <h1 class="hero-name">HENDIKA PRATAMA</h1>
+          <div class="typing-wrapper">
+            <span id="typingText"></span><span class="cursor"></span>
+          </div>
+          <p class="hero-desc">
+            Halo! Saya pelajar Kelas <strong>11 AXXIO 2 TJKT</strong> di <strong>SMKN 9 Kota Malang</strong> yang antusias dengan infrastruktur jaringan, konfigurasi MikroTik & Access Point, subnetting IPv4, fiber optik, serta pengembangan web.
+          </p>
+          <div class="status-box">
+            <div class="badge-stat">UPTIME: <strong id="uptime">00:00:00</strong></div>
+            <div class="badge-stat">RX/TX TRAFFIC: <strong id="traffic">24.5 Mbps / 8.2 Mbps</strong></div>
+            <div class="badge-stat">CPU LOAD: <strong id="cpu">21%</strong></div>
+            <div style="color: var(--accent);">● Status: Ready for PKL | IP: 192.168.1.100/24</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEAHLIAN -->
+    <section id="keahlian">
+      <h2 class="section-title">> ./keahlian_teknis.sh</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>🌐 Routing & Switching</h3>
+          <p>Konfigurasi MikroTik RouterOS, mode AP Bridge & Access Point, Subnetting IPv4, dan Topologi Star LAN.</p>
+        </div>
+        <div class="card">
+          <h3>📡 Fiber Optic & Hardware</h3>
+          <p>Dasar redaman kabel fiber optik (dB/dBm), crimping kabel UTP (Straight/Cross), serta troubleshooting perangkat keras.</p>
+        </div>
+        <div class="card">
+          <h3>💻 Web & Simulasi</h3>
+          <p>Pembuatan web dasar dengan HTML, CSS, dan JavaScript, serta simulasi topologi jaringan lokal.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRAKTIKUM -->
+    <section id="praktikum">
+      <h2 class="section-title">> ./riwayat_praktikum</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Topologi Star LAN</h3>
+          <p>Perancangan instalasi jaringan lokal berbasis Topologi Star untuk kebutuhan laboratorium sekolah.</p>
+          <div class="tags">
+            <span class="tag">Topologi Star</span>
+            <span class="tag">Subnetting</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>MikroTik & Access Point</h3>
+          <p>Konfigurasi router MikroTik yang dipasangkan dengan AP Bridge dan Access Point standar untuk distribusi WiFi.</p>
+          <div class="tags">
+            <span class="tag">MikroTik</span>
+            <span class="tag">AP Bridge</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Redaman Fiber Optik</h3>
+          <p>Perhitungan link loss budget dan analisis redaman sinyal kabel fiber optik menggunakan satuan dB/dBm.</p>
+          <div class="tags">
+            <span class="tag">Fiber Optic</span>
+            <span class="tag">dB/dBm</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE TOPOLOGY -->
+    <section>
+      <h2 class="section-title">> ./live_network_topology</h2>
+      <div class="topology-box">
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Klik salah satu perangkat di bawah untuk melihat status & konfigurasi IP:</p>
+        <div class="nodes-row">
+          <div class="node" data-info="[ISP] Status: ONLINE | Public IP: 103.112.45.2 | Latency: 12ms | Bandwidth: 100 Mbps">
+            <div class="node-icon">☁️</div>
+            <div class="node-label">ISP</div>
+          </div>
+          <div class="link-line"></div>
+          <div class="node" data-info="[ROUTER - MikroTik] Gateway: 192.168.1.1/24 | NAT: Active | DHCP Server: Running">
+            <div class="node-icon">📡</div>
+            <div class="node-label">Router</div>
+          </div>
+          <div class="link-line"></div>
+          <div class="node" data-info="[SWITCH] Tipe: Unmanaged 24-Port | VLAN: Default | Link: 1000 Mbps Full Duplex">
+            <div class="node-icon">🔀</div>
+            <div class="node-label">Switch</div>
+          </div>
+          <div class="link-line"></div>
+          <div class="node" data-info="[SERVER] Host: SMKN9-LOCAL | IP: 192.168.1.10/24 | Services: Web, DNS">
+            <div class="node-icon">🖥️</div>
+            <div class="node-label">Server</div>
+          </div>
+        </div>
+        <div class="info-bar" id="topoInfo">[INFO] Klik salah satu perangkat di atas untuk inspeksi paket...</div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE TOOLS -->
+    <section id="terminal">
+      <h2 class="section-title">> ./tkj_interactive_tools</h2>
+      <div class="tools-grid">
+        <div class="mini-terminal">
+          <div style="font-size: 0.85rem; color: var(--accent-2); margin-bottom: 8px;">💻 Mini Terminal (Ketik <strong>help</strong> + Enter)</div>
+          <div class="term-output" id="termOut">TKJ Shell v1.0 siap. Ketik 'help' untuk melihat daftar perintah...</div>
+          <div class="term-input-row">
+            <span>$</span>
+            <input type="text" id="termInput" placeholder="Ketik perintah..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🧮 Kalkulator Subnet IPv4</h3>
+          <p style="margin-bottom: 12px;">Pilih prefix CIDR untuk menghitung jumlah host otomatis:</p>
+          <select id="cidrSelect" style="width: 100%;">
+            <option value="24">/24 (255.255.255.0)</option>
+            <option value="25">/25 (255.255.255.128)</option>
+            <option value="26">/26 (255.255.255.192)</option>
+            <option value="27">/27 (255.255.255.224)</option>
+            <option value="28">/28 (255.255.255.240)</option>
+            <option value="29">/29 (255.255.255.248)</option>
+            <option value="30">/30 (255.255.255.252)</option>
+          </select>
+          <div class="calc-result" id="calcResult">
+            Subnet Mask: 255.255.255.0<br>
+            Total IP: 256<br>
+            Host Valid: 254 perangkat
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PING ME -->
+    <section id="ping-me">
+      <h2 class="section-title">> ./ping-me</h2>
+      <div class="card">
+        <p style="margin-bottom: 14px;">Pilih target untuk menjalankan <strong>Live Ping Test</strong> atau hubungi lewat WhatsApp:</p>
+        <div class="ping-controls">
+          <select id="pingTarget">
+            <option value="192.168.1.1">192.168.1.1 (MikroTik Gateway)</option>
+            <option value="8.8.8.8">8.8.8.8 (Google DNS)</option>
+            <option value="smkn9malang.sch.id">smkn9malang.sch.id</option>
+          </select>
+          <button class="btn-action" id="pingBtn">▶ Jalankan Ping</button>
+          <button class="btn-action" id="copyWaBtn">📋 Salin WhatsApp</button>
+        </div>
+        <div class="ping-output" id="pingOut">Menunggu perintah ping...</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Hendika Pratama — Kelas 11 AXXIO 2 TJKT, SMKN 9 Kota Malang.
+  </footer>
+
+  <script>
+    // 1. Matrix Rain Effect
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const chars = '01アイウエオカキクケコサシスセソタチツテトTKJ';
+    const fontSize = 14;
+    let columns = canvas.width / fontSize;
+    let drops = Array.from({ length: Math.floor(columns) }, () => 1);
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(7, 11, 20, 0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const color = getComputedStyle(document.body).getPropertyValue('--matrix-color').trim() || '#00ff9d';
+      ctx.fillStyle = color;
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 45);
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = canvas.width / fontSize;
+      drops = Array.from({ length: Math.floor(columns) }, () => 1);
+    });
+
+    // 2. Ganti Tema Warna
+    const themes = ['', 'theme-cyan', 'theme-purple'];
+    let themeIndex = 0;
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      themeIndex = (themeIndex + 1) % themes.length;
+      document.body.className = themes[themeIndex];
+    });
+
+    // 3. Animasi Mengetik (Typing Effect)
+    const roles = [
+      'Pelajar TJKT - SMKN 9 Kota Malang',
+      'MikroTik & Access Point Enthusiast',
+      'Network Infrastructure & Fiber Optic',
+      'HTML / CSS / JS Beginner'
+    ];
+    let rIdx = 0, cIdx = 0, deleting = false;
+    const typingEl = document.getElementById('typingText');
+
+    function typeLoop() {
+      const current = roles[rIdx];
+      typingEl.textContent = deleting ? current.slice(0, cIdx--) : current.slice(0, cIdx++);
+      if (!deleting && cIdx > current.length) {
+        deleting = true;
+        setTimeout(typeLoop, 1400);
+        return;
+      }
+      if (deleting && cIdx < 0) {
+        deleting = false;
+        rIdx = (rIdx + 1) % roles.length;
+        cIdx = 0;
+      }
+      setTimeout(typeLoop, deleting ? 45 : 85);
+    }
+    typeLoop();
+
+    // 4. Live Status (Uptime, Traffic, CPU)
+    let seconds = 0;
+    setInterval(() => {
+      seconds++;
+      const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(seconds % 60).padStart(2, '0');
+      document.getElementById('uptime').textContent = `${hrs}:${mins}:${secs}`;
+
+      const rx = (20 + Math.random() * 25).toFixed(1);
+      const tx = (5 + Math.random() * 10).toFixed(1);
+      document.getElementById('traffic').textContent = `${rx} Mbps / ${tx} Mbps`;
+      document.getElementById('cpu').textContent = `${Math.floor(15 + Math.random() * 25)}%`;
+    }, 1000);
+
+    // 5. Topologi Jaringan Interaktif
+    const nodes = document.querySelectorAll('.node');
+    const topoInfo = document.getElementById('topoInfo');
+    nodes.forEach(node => {
+      node.addEventListener('click', () => {
+        nodes.forEach(n => n.classList.remove('active'));
+        node.classList.add('active');
+        topoInfo.textContent = node.getAttribute('data-info');
+      });
+    });
+
+    // 6. Mini Terminal
+    const termInput = document.getElementById('termInput');
+    const termOut = document.getElementById('termOut');
+    const commands = {
+      help: "Perintah tersedia:\n- whoami   : info profil\n- skills   : daftar keahlian TKJ\n- sekolah  : info sekolah\n- kontak   : nomor WhatsApp\n- clear    : bersihkan layar",
+      whoami: "Hendika Pratama | Kelas 11 AXXIO 2 TJKT",
+      skills: "MikroTik RouterOS, AP Bridge, Subnetting IPv4, Topologi Star LAN, Fiber Optic (dB/dBm), HTML/CSS/JS",
+      sekolah: "SMKN 9 Kota Malang, Kedungkandang, Malang",
+      kontak: "WhatsApp: 081359853850"
+    };
+
+    termInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const cmd = termInput.value.trim().toLowerCase();
+        termInput.value = '';
+        if (cmd === 'clear') {
+          termOut.textContent = '';
+          return;
+        }
+        const reply = commands[cmd] || `Perintah '${cmd}' tidak dikenali. Ketik 'help'.`;
+        termOut.textContent += `\n$ ${cmd}\n${reply}`;
+        termOut.scrollTop = termOut.scrollHeight;
+      }
+    });
+
+    // 7. Kalkulator Subnet IPv4
+    const cidrData = {
+      24: { mask: '255.255.255.0', total: 256, host: 254 },
+      25: { mask: '255.255.255.128', total: 128, host: 126 },
+      26: { mask: '255.255.255.192', total: 64, host: 62 },
+      27: { mask: '255.255.255.224', total: 32, host: 30 },
+      28: { mask: '255.255.255.240', total: 16, host: 14 },
+      29: { mask: '255.255.255.248', total: 8, host: 6 },
+      30: { mask: '255.255.255.252', total: 4, host: 2 }
+    };
+    document.getElementById('cidrSelect').addEventListener('change', (e) => {
+      const info = cidrData[e.target.value];
+      document.getElementById('calcResult').innerHTML =
+        `Subnet Mask: ${info.mask}<br>Total IP: ${info.total}<br>Host Valid: ${info.host} perangkat`;
+    });
+
+    // 8. Live Ping Simulator & Copy WA
+    document.getElementById('pingBtn').addEventListener('click', () => {
+      const target = document.getElementById('pingTarget').value;
+      const out = document.getElementById('pingOut');
+      out.textContent = `Pinging ${target} with 32 bytes of data:\n`;
+      let count = 0;
+      const timer = setInterval(() => {
+        count++;
+        const ms = Math.floor(8 + Math.random() * 18);
+        out.textContent += `Reply from ${target}: bytes=32 time=${ms}ms TTL=64\n`;
+        if (count === 4) {
+          clearInterval(timer);
+          out.textContent += `\nPing statistics for ${target}: Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)`;
+        }
+      }, 500);
+    });
+
+    document.getElementById('copyWaBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText('081359853850');
+      document.getElementById('pingOut').textContent = '✅ Nomor WhatsApp 081359853850 berhasil disalin!';
+    });
+  </script>
+</body>
+</html>
